@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ stock.make }} {{ stock.model }} — DMS{% endblock %}
+{% block page_title %}Stock Detail{% endblock %}
+{% block nav_stocks %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="mb-0">{{ stock.make }} {{ stock.model }} {{ stock.variant }}</h5>
+    <div>
+        <a href="{% url 'stock_edit' stock.uuid %}" class="btn btn-warning btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{% url 'stock_list' %}" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Basic Info -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-car-front me-2"></i>Vehicle Info
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr><td class="text-muted">Make</td><td><strong>{{ stock.make }}</strong></td></tr>
+                    <tr><td class="text-muted">Model</td><td><strong>{{ stock.model }}</strong></td></tr>
+                    <tr><td class="text-muted">Variant</td><td>{{ stock.variant|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Vehicle Category</td><td>{{ stock.get_vehicle_category_display }}</td></tr>
+                    <tr><td class="text-muted">Stock Category</td><td>{{ stock.get_stock_category_display }}</td></tr>
+                    <tr><td class="text-muted">Manufacture Year</td><td>{{ stock.manufacture_year }}</td></tr>
+                    <tr><td class="text-muted">Manufacture Month</td><td>{{ stock.manufacture_month }}</td></tr>
+                    <tr><td class="text-muted">Colour</td><td>{{ stock.colour|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Fuel Type</td><td>{{ stock.fuel_type|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Transmission</td><td>{{ stock.transmission_type|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Seating Capacity</td><td>{{ stock.seating_capacity|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Kilometer</td><td>{{ stock.kilo_meter|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">No of Owners</td><td>{{ stock.no_of_owner|default:"-" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Info -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-file-text me-2"></i>Registration Info
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr><td class="text-muted">Reg Number</td><td><strong>{{ stock.registration_number|default:"-" }}</strong></td></tr>
+                    <tr><td class="text-muted">Reg Date</td><td>{{ stock.registration_date|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Reg City</td><td>{{ stock.registration_city|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Chassis Number</td><td>{{ stock.chassis_number|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Engine Number</td><td>{{ stock.engine_number|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Insurance</td><td>{{ stock.insurance|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Insurance Exp</td><td>{{ stock.insurance_exp_date|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">CNG Kit</td><td>{{ stock.cng_kit|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">LPG Kit</td><td>{{ stock.lpg_kit|default:"-" }}</td></tr>
+                    <tr><td class="text-muted">Park and Sell</td><td>{% if stock.park_and_sell %}Yes{% else %}No{% endif %}</td></tr>
+                    <tr><td class="text-muted">Lead Source</td><td>{{ stock.lead_source|default:"-" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-currency-rupee me-2"></i>Pricing
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">Purchase Price</td>
+                        <td><strong>{% if stock.purchase_price %}₹{{ stock.purchase_price|floatformat:0 }}{% else %}-{% endif %}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Selling Price</td>
+                        <td><strong>{% if stock.selling_price %}₹{{ stock.selling_price|floatformat:0 }}{% else %}-{% endif %}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Refurbishment Cost</td>
+                        <td>{% if stock.refurbishment_cost %}₹{{ stock.refurbishment_cost|floatformat:0 }}{% else %}-{% endif %}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-info-circle me-2"></i>Status
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">Stock Status</td>
+                        <td>
+                            {% if stock.stock_status == "in_stock" %}
+                                <span class="badge bg-success">In Stock</span>
+                            {% elif stock.stock_status == "sold" %}
+                                <span class="badge bg-danger">Sold</span>
+                            {% elif stock.stock_status == "booked" %}
+                                <span class="badge bg-warning text-dark">Booked</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ stock.stock_status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr><td class="text-muted">Created At</td><td>{{ stock.created_at|date:"d M Y, h:i A" }}</td></tr>
+                    <tr><td class="text-muted">Updated At</td><td>{{ stock.updated_at|date:"d M Y, h:i A" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments -->
+    {% if stock.comments %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-chat-text me-2"></i>Comments
+            </div>
+            <div class="card-body">
+                {{ stock.comments }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

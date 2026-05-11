@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Stocks — DMS{% endblock %}
+{% block page_title %}Stock List{% endblock %}
+{% block nav_stocks %}active{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="mb-0">Stocks</h5>
+    <a href="{% url 'stock_add' %}" class="btn btn-success btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> Add Stock
+    </a>
+</div>
+
+<!-- Search and Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{% url 'stock_list' %}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="q" value="{{ query }}"
+                        class="form-control" placeholder="Search make, model, reg number...">
+                </div>
+                <div class="col-md-3">
+                    <select name="make" class="form-select">
+                        <option value="">All Makes</option>
+                        {% for m in makes %}
+                            <option value="{{ m }}" {% if m == make %}selected{% endif %}>{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="in_stock"  {% if status == "in_stock" %}selected{% endif %}>In Stock</option>
+                        <option value="sold"      {% if status == "sold" %}selected{% endif %}>Sold</option>
+                        <option value="booked"    {% if status == "booked" %}selected{% endif %}>Booked</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stock Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Make</th>
+                    <th>Model</th>
+                    <th>Variant</th>
+                    <th>Reg Number</th>
+                    <th>Year</th>
+                    <th>KM</th>
+                    <th>Fuel</th>
+                    <th>Selling Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stocks %}
+                <tr>
+                    <td>{{ stock.make }}</td>
+                    <td>{{ stock.model }}</td>
+                    <td>{{ stock.variant|default:"-" }}</td>
+                    <td>{{ stock.registration_number|default:"-" }}</td>
+                    <td>{{ stock.manufacture_year }}</td>
+                    <td>{{ stock.kilo_meter|default:"-" }}</td>
+                    <td>{{ stock.fuel_type|default:"-" }}</td>
+                    <td>
+                        {% if stock.selling_price %}
+                            ₹{{ stock.selling_price|floatformat:0 }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if stock.stock_status == "in_stock" %}
+                            <span class="badge bg-success">In Stock</span>
+                        {% elif stock.stock_status == "sold" %}
+                            <span class="badge bg-danger">Sold</span>
+                        {% elif stock.stock_status == "booked" %}
+                            <span class="badge bg-warning text-dark">Booked</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ stock.stock_status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'stock_detail' stock.uuid %}" class="btn btn-sm btn-info">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'stock_edit' stock.uuid %}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{% url 'stock_delete' stock.uuid %}" style="display:inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Delete this stock?')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox" style="font-size:30px"></i>
+                        <p class="mt-2">No stocks found.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if stocks.has_other_pages %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <span class="text-muted">
+        Page {{ stocks.number }} of {{ stocks.paginator.num_pages }}
+        | Total: {{ stocks.paginator.count }} stocks
+    </span>
+    <nav>
+        <ul class="pagination mb-0">
+            {% if stocks.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ stocks.previous_page_number }}&q={{ query }}&status={{ status }}&make={{ make }}">Previous</a>
+                </li>
+            {% endif %}
+            {% if stocks.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ stocks.next_page_number }}&q={{ query }}&status={{ status }}&make={{ make }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+{% endblock %}
